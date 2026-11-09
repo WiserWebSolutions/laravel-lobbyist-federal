@@ -1,0 +1,40 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "wiserwebsolutions/laravel-lobbyist-federal",
+    "description": "Official U.S. federal legislative data drivers for Laravel Lobbyist.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-dom": "*",
+        "ext-simplexml": "*",
+        "ext-zip": "*",
+        "illuminate/http": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0",
+        "wiserwebsolutions/laravel-lobbyist": "^1.8"
+    },
+    "conflict": {
+        "wiserwebsolutions/laravel-lobbyist-congress": "*",
+        "wiserwebsolutions/laravel-lobbyist-govinfo": "*",
+        "wiserwebsolutions/laravel-lobbyist-house": "*",
+        "wiserwebsolutions/laravel-lobbyist-senate": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "WiserWebSolutions\\Lobbyist\\Congress\\": "src/Congress/",
+            "WiserWebSolutions\\Lobbyist\\Govinfo\\": "src/Govinfo/",
+            "WiserWebSolutions\\Lobbyist\\House\\": "src/House/",
+            "WiserWebSolutions\\Lobbyist\\Senate\\": "src/Senate/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "WiserWebSolutions\\Lobbyist\\Congress\\CongressServiceProvider",
+                "WiserWebSolutions\\Lobbyist\\Govinfo\\GovinfoServiceProvider",
+                "WiserWebSolutions\\Lobbyist\\House\\HouseServiceProvider",
+                "WiserWebSolutions\\Lobbyist\\Senate\\SenateServiceProvider"
+            ]
+        }
+    }
+}
