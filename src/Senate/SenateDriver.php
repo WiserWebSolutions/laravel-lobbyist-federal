@@ -4,14 +4,17 @@ namespace WiserWebSolutions\Lobbyist\Senate;
 
 use Carbon\CarbonInterface;
 use RuntimeException;
+use WiserWebSolutions\Lobbyist\Contracts\Providers\ChamberSessionScheduleProvider;
 use WiserWebSolutions\Lobbyist\Contracts\Providers\CommitteeAssignmentLookup;
 use WiserWebSolutions\Lobbyist\Contracts\Providers\ContextualVoteLookup;
 use WiserWebSolutions\Lobbyist\Contracts\Providers\VoteLookup;
+use WiserWebSolutions\Lobbyist\Data\ChamberSessionDayCollection;
 use WiserWebSolutions\Lobbyist\Data\CommitteeAssignmentCollection;
 use WiserWebSolutions\Lobbyist\Data\CommitteeCollection;
 use WiserWebSolutions\Lobbyist\Data\Vote;
 use WiserWebSolutions\Lobbyist\Exceptions\SourceUnavailable;
 use WiserWebSolutions\Lobbyist\Exceptions\UnsupportedOperationException;
+use WiserWebSolutions\Lobbyist\Senate\Support\SenateCalendar;
 use WiserWebSolutions\Lobbyist\Senate\Support\SenateClient;
 use WiserWebSolutions\Lobbyist\Senate\Support\SenateCommitteeRoster;
 use WiserWebSolutions\Lobbyist\Senate\Support\SenateVoteMapper;
@@ -19,13 +22,18 @@ use WiserWebSolutions\Lobbyist\Support\AbstractDriver;
 use WiserWebSolutions\Lobbyist\Support\FederalIdentity;
 use WiserWebSolutions\Lobbyist\Support\Xml;
 
-class SenateDriver extends AbstractDriver implements CommitteeAssignmentLookup, ContextualVoteLookup, VoteLookup
+class SenateDriver extends AbstractDriver implements ChamberSessionScheduleProvider, CommitteeAssignmentLookup, ContextualVoteLookup, VoteLookup
 {
     protected string $provider = 'senate.gov';
 
     public function __construct(private readonly SenateClient $client)
     {
         $this->setStateContext('US');
+    }
+
+    public function chamberSessionDays(): ChamberSessionDayCollection
+    {
+        return (new SenateCalendar($this->client))->sessionDays();
     }
 
     public function jurisdictions(): array

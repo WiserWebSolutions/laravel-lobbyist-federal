@@ -15,6 +15,7 @@ use WiserWebSolutions\Lobbyist\Contracts\Providers\ContextualVoteLookup;
 use WiserWebSolutions\Lobbyist\Contracts\Providers\DatasetLookup;
 use WiserWebSolutions\Lobbyist\Contracts\Providers\DatasetProvider;
 use WiserWebSolutions\Lobbyist\Contracts\Providers\DocumentContentLookup;
+use WiserWebSolutions\Lobbyist\Contracts\Providers\FloorCalendarProvider;
 use WiserWebSolutions\Lobbyist\Contracts\Providers\SessionProvider;
 use WiserWebSolutions\Lobbyist\Contracts\Providers\VoteLookup;
 use WiserWebSolutions\Lobbyist\Data\Bill;
@@ -23,6 +24,7 @@ use WiserWebSolutions\Lobbyist\Data\BillText;
 use WiserWebSolutions\Lobbyist\Data\BillTextCollection;
 use WiserWebSolutions\Lobbyist\Data\Dataset;
 use WiserWebSolutions\Lobbyist\Data\DatasetCollection;
+use WiserWebSolutions\Lobbyist\Data\FloorCalendarEntryCollection;
 use WiserWebSolutions\Lobbyist\Data\SessionCollection;
 use WiserWebSolutions\Lobbyist\Data\Vote;
 use WiserWebSolutions\Lobbyist\Data\VoteCollection;
@@ -30,19 +32,25 @@ use WiserWebSolutions\Lobbyist\Enums\BillDocumentType;
 use WiserWebSolutions\Lobbyist\Enums\StateEnum;
 use WiserWebSolutions\Lobbyist\Exceptions\UnsupportedOperationException;
 use WiserWebSolutions\Lobbyist\Govinfo\Support\GovinfoArchive;
+use WiserWebSolutions\Lobbyist\Govinfo\Support\GovinfoCalendar;
 use WiserWebSolutions\Lobbyist\Govinfo\Support\GovinfoClient;
 use WiserWebSolutions\Lobbyist\Govinfo\Support\GovinfoMapper;
 use WiserWebSolutions\Lobbyist\Govinfo\Support\GovinfoVoteSource;
 use WiserWebSolutions\Lobbyist\Support\AbstractDriver;
 use WiserWebSolutions\Lobbyist\Support\FederalIdentity;
 
-class GovinfoDriver extends AbstractDriver implements BillDocumentProvider, BillLookup, BillTextHistoryLookup, BillTextLookup, BillTextVersionLookup, BillVoteProvider, ContextualVoteLookup, DatasetLookup, DatasetProvider, DocumentContentLookup, SessionProvider, VoteLookup
+class GovinfoDriver extends AbstractDriver implements BillDocumentProvider, BillLookup, BillTextHistoryLookup, BillTextLookup, BillTextVersionLookup, BillVoteProvider, ContextualVoteLookup, DatasetLookup, DatasetProvider, DocumentContentLookup, FloorCalendarProvider, SessionProvider, VoteLookup
 {
     protected string $provider = 'govinfo.gov';
 
     public function __construct(private readonly GovinfoClient $client)
     {
         $this->setStateContext('US');
+    }
+
+    public function floorCalendarEntries(): FloorCalendarEntryCollection
+    {
+        return (new GovinfoCalendar($this->client))->senateFloorEntries();
     }
 
     public function jurisdictions(): array

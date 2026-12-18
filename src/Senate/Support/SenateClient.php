@@ -35,7 +35,15 @@ class SenateClient
         }
     }
 
-    private function request(string $url): string
+    /** An unpublished annual calendar redirects to the Senate's missing-file page. */
+    public function openingSchedule(int $year): ?string
+    {
+        $body = $this->request("https://www.senate.gov/legislative/{$year}_schedule.xml", optional: true);
+
+        return $body === '' ? null : $body;
+    }
+
+    private function request(string $url, bool $optional = false): string
     {
         for ($attempt = 0; $attempt < 3; $attempt++) {
             event(new SourceRequestStarting('senate.gov', (string) parse_url($url, PHP_URL_PATH)));
@@ -54,6 +62,10 @@ class SenateClient
             }
             if ($response->serverError() && $attempt < 2) {
                 continue;
+            }
+            if ($optional && ($response->notFound() || ($response->redirect()
+                && str_ends_with($response->header('Location'), '/file_not_found.htm')))) {
+                return '';
             }
             $response->throw();
             if (! $response->successful()) {

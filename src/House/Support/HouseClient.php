@@ -17,7 +17,10 @@ class HouseClient
 
     public function publicDocument(string $url, bool $cached = false): string
     {
-        if (! str_starts_with($url, 'https://clerk.house.gov/')) {
+        if (! str_starts_with($url, 'https://clerk.house.gov/')
+            && $url !== 'https://votingdays.house.gov/voting-days.ics'
+            && $url !== 'https://docs.house.gov/floor/'
+            && ! preg_match('~^https://docs\.house\.gov/billsthisweek/(\d{8})/\1\.xml$~D', $url)) {
             throw new RuntimeException('Unsupported House document host.');
         }
         try {
