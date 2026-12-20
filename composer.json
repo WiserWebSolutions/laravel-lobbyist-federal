@@ -11,7 +11,7 @@
         "ext-zip": "*",
         "illuminate/http": "^11.0|^12.0|^13.0",
         "illuminate/support": "^11.0|^12.0|^13.0",
-        "wiserwebsolutions/laravel-lobbyist": "^1.9"
+        "wiserwebsolutions/laravel-lobbyist": "^1.10"
     },
     "require-dev": {
         "orchestra/testbench": "^9.0|^10.0|^11.0",
@@ -25,6 +25,7 @@
     },
     "autoload": {
         "psr-4": {
+            "WiserWebSolutions\\Lobbyist\\CongressPress\\": "src/CongressPress/",
             "WiserWebSolutions\\Lobbyist\\Congress\\": "src/Congress/",
             "WiserWebSolutions\\Lobbyist\\Govinfo\\": "src/Govinfo/",
             "WiserWebSolutions\\Lobbyist\\House\\": "src/House/",
@@ -34,6 +35,7 @@
     "extra": {
         "laravel": {
             "providers": [
+                "WiserWebSolutions\\Lobbyist\\CongressPress\\CongressPressServiceProvider",
                 "WiserWebSolutions\\Lobbyist\\Congress\\CongressServiceProvider",
                 "WiserWebSolutions\\Lobbyist\\Govinfo\\GovinfoServiceProvider",
                 "WiserWebSolutions\\Lobbyist\\House\\HouseServiceProvider",
