@@ -23,6 +23,22 @@ Congress.gov accepts `CONGRESS_API_KEY` or `DATA_GOV_API_KEY`. GovInfo API reque
 
 Replace the standalone GovInfo dependency with this package when upgrading. The same driver namespace, provider name, and configuration keys are available in the bundle.
 
+## Request identification
+
+Congress.gov, GovInfo, House, Senate, and Congress Press requests send a `User-Agent` such as
+`Laravel-Lobbyist-Federal/1.3.0 (+https://github.com/WiserWebSolutions/laravel-lobbyist-federal)`.
+The version comes from Composer and falls back to `dev` for untagged builds.
+To identify your application, set either or both optional values in `.env`.
+
+```dotenv
+LOBBYIST_FEDERAL_USER_AGENT="MyApp/1.0 (+https://example.com)"
+LOBBYIST_FEDERAL_CONTACT_EMAIL=data@example.com
+```
+
+The user agent replaces the default. Only a valid, explicitly configured email is sent
+as `From`. Use a public contact address suitable for the receiving sites and their logs.
+Existing provider-specific settings take precedence. If you published a config file, replace any old fixed user agent and copy the new environment settings into it.
+
 ## Public Dear Colleague letters
 
 Select `Lobbyist::provider('congress-press', 'US')` explicitly. Call `legislativeMemos(116, Chamber::House, $from, $to)` or use `Chamber::Senate`. Supply inclusive Carbon publication dates within the requested Congress. January 3 belongs to the incoming Congress for date-only records.

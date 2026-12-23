@@ -9,6 +9,7 @@ use Illuminate\Support\LazyCollection;
 use RuntimeException;
 use WiserWebSolutions\Lobbyist\Congress\Exceptions\FederalRateLimited;
 use WiserWebSolutions\Lobbyist\Events\SourceRequestStarting;
+use WiserWebSolutions\Lobbyist\Support\RequestIdentity;
 
 class CongressClient
 {
@@ -74,7 +75,7 @@ class CongressClient
         for ($attempt = 0; $attempt < 3; $attempt++) {
             $this->reserve($url);
             try {
-                $request = Http::withUserAgent($this->config['user_agent'] ?? 'LaravelLobbyistCongress/1.0')
+                $request = Http::withHeaders(RequestIdentity::headers('Laravel-Lobbyist-Federal', $this->config))
                     ->timeout((int) ($this->config['timeout'] ?? 45))->withOptions(['allow_redirects' => false]);
                 if (str_starts_with($url, rtrim($this->config['api_url'] ?? 'https://api.congress.gov/v3', '/').'/')) {
                     $request = $request->withHeaders(['X-Api-Key' => (string) ($this->config['api_key'] ?? '')]);

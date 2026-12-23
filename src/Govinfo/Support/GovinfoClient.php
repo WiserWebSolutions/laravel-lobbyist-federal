@@ -10,6 +10,7 @@ use RuntimeException;
 use WiserWebSolutions\Lobbyist\Events\SourceRequestStarting;
 use WiserWebSolutions\Lobbyist\Exceptions\SourceRateLimited;
 use WiserWebSolutions\Lobbyist\Govinfo\Exceptions\GovinfoMetadataPending;
+use WiserWebSolutions\Lobbyist\Support\RequestIdentity;
 
 class GovinfoClient
 {
@@ -51,7 +52,7 @@ class GovinfoClient
             throw new RuntimeException('Unsupported GovInfo archive URL.');
         }
         $this->reserve($url);
-        $response = Http::withUserAgent($this->config['user_agent'] ?? 'LaravelLobbyistGovinfo/1.0')
+        $response = Http::withHeaders(RequestIdentity::headers('Laravel-Lobbyist-Federal', $this->config))
             ->timeout(600)->withOptions(['sink' => $path, 'allow_redirects' => false])->get($url);
         if ($response->status() === 429) {
             throw new SourceRateLimited(max(60, (int) $response->header('Retry-After')));
@@ -76,7 +77,7 @@ class GovinfoClient
         for ($attempt = 0; $attempt < 3; $attempt++) {
             $this->reserve($url);
             try {
-                $request = Http::withUserAgent($this->config['user_agent'] ?? 'LaravelLobbyistGovinfo/1.0')
+                $request = Http::withHeaders(RequestIdentity::headers('Laravel-Lobbyist-Federal', $this->config))
                     ->timeout((int) ($this->config['timeout'] ?? 45))->withOptions(['allow_redirects' => false]);
                 if (str_starts_with($url, 'https://api.govinfo.gov/')) {
                     $request = $request->withHeaders(['X-Api-Key' => (string) ($this->config['api_key'] ?? '')]);

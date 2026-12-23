@@ -5,5 +5,6 @@ return [
     'timeout' => 45,
     'cache_ttl' => 1800,
     'requests_per_hour' => 4000,
-    'user_agent' => 'LaravelLobbyistGovinfo/1.0 (public legislative data client)',
+    'user_agent' => env('LOBBYIST_FEDERAL_USER_AGENT'),
+    'contact_email' => env('LOBBYIST_FEDERAL_CONTACT_EMAIL'),
 ];

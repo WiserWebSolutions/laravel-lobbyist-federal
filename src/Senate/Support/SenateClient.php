@@ -10,6 +10,7 @@ use RuntimeException;
 use WiserWebSolutions\Lobbyist\Events\SourceRequestStarting;
 use WiserWebSolutions\Lobbyist\Exceptions\SourceRateLimited;
 use WiserWebSolutions\Lobbyist\Senate\Exceptions\SenateAccessDenied;
+use WiserWebSolutions\Lobbyist\Support\RequestIdentity;
 
 class SenateClient
 {
@@ -48,7 +49,7 @@ class SenateClient
         for ($attempt = 0; $attempt < 3; $attempt++) {
             event(new SourceRequestStarting('senate.gov', (string) parse_url($url, PHP_URL_PATH)));
             try {
-                $response = Http::withUserAgent($this->config['user_agent'] ?? 'LaravelLobbyistSenate/1.0')
+                $response = Http::withHeaders(RequestIdentity::headers('Laravel-Lobbyist-Federal', $this->config))
                     ->timeout((int) ($this->config['timeout'] ?? 45))->withOptions(['allow_redirects' => false])->get($url);
             } catch (ConnectionException $exception) {
                 if ($attempt === 2) {

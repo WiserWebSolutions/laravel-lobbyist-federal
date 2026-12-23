@@ -51,9 +51,24 @@ class CalendarTest extends TestCase
         Http::fake(['https://votingdays.house.gov/voting-days.ics' => Http::response("BEGIN:VCALENDAR\r\n{$events}END:VCALENDAR\r\n")]);
 
         $days = (new HouseDriver(new HouseClient))->chamberSessionDays();
+        Http::assertSent(fn ($request) => str_starts_with($request->header('User-Agent')[0] ?? '', 'Laravel-Lobbyist-Federal/')
+            && str_ends_with($request->header('User-Agent')[0], ' (+https://github.com/WiserWebSolutions/laravel-lobbyist-federal)')
+            && ! $request->hasHeader('From')
+        );
 
         $this->assertSame([true, false, true], $days->pluck('votingDay')->all());
         $this->assertSame('2026-12-22', $days->last()->date->toDateString());
+    }
+
+    public function test_provider_settings_override_the_federal_identity(): void
+    {
+        Http::fake(['https://www.senate.gov/*' => Http::response('document')]);
+        $client = new SenateClient(['user_agent' => 'Example/1.0', 'contact_email' => 'data@example.com']);
+        $client->publicDocument('https://www.senate.gov/document');
+
+        Http::assertSent(fn ($request) => $request->header('User-Agent') === ['Example/1.0']
+            && $request->header('From') === ['data@example.com']
+        );
     }
 
     public function test_house_weekly_xml_uses_the_considering_chamber_and_ignores_removed_or_unnumbered_bills(): void

@@ -39,6 +39,10 @@ class CongressPressDriverTest extends TestCase
     public function test_registered_provider_uses_the_official_publisher_and_keeps_mentions_separate_from_verified_links(): void
     {
         Http::preventStrayRequests();
+        config([
+            'lobbyist-congress-press.user_agent' => 'Example/1.0',
+            'lobbyist-congress-press.contact_email' => 'data@example.com',
+        ]);
         $line = json_encode(self::RELEASE);
         Http::fake([self::ARCHIVE => Http::response($line."\n".$line."\n")]);
         $driver = app('lobbyist')->provider('congress-press', 'US');
@@ -49,6 +53,9 @@ class CongressPressDriverTest extends TestCase
         Http::assertNothingSent();
 
         $memo = $memos->sole();
+        Http::assertSent(fn ($request) => $request->header('User-Agent') === ['Example/1.0']
+            && $request->header('From') === ['data@example.com']
+        );
 
         $this->assertSame('congress-press', $memo->provider);
         $this->assertSame(StateEnum::US, $memo->state);

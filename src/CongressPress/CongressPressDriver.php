@@ -14,6 +14,7 @@ use WiserWebSolutions\Lobbyist\Data\LegislativeMemo;
 use WiserWebSolutions\Lobbyist\Enums\Chamber;
 use WiserWebSolutions\Lobbyist\Exceptions\SourceUnavailable;
 use WiserWebSolutions\Lobbyist\Support\AbstractDriver;
+use WiserWebSolutions\Lobbyist\Support\RequestIdentity;
 
 /**
  * Partial public coverage via Derek Willis's Congress Press member archives.
@@ -71,6 +72,7 @@ class CongressPressDriver extends AbstractDriver implements LegislativeMemoProvi
     {
         $path = $month->format('Y/Y-m').'.jsonl';
         $response = Http::connectTimeout(10)->timeout(60)->withoutRedirecting()
+            ->withHeaders(RequestIdentity::headers('Laravel-Lobbyist-Federal', config('lobbyist-congress-press', [])))
             ->get('https://raw.githubusercontent.com/dwillis/congress-press/main/data/'.$path);
         if (! $response->ok()) {
             throw new SourceUnavailable("Congress Press returned HTTP {$response->status()} for {$path}.");
